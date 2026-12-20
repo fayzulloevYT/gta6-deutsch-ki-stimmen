@@ -1,0 +1,7 @@
+# Umgebung 2: Sprechen (Python 3.11, torch von https://download.pytorch.org/whl/cu128), ausserdem ffmpeg im PATH
+torch==2.11.0
+voxcpm==2.0.3
+librosa==0.11.0
+soundfile==0.14.0
+numpy==2.4.6
+huggingface_hub

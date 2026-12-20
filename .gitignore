@@ -1,0 +1,11 @@
+# Nur Werkzeuge gehoeren ins Repository: keine Spieltexte, Tonaufnahmen, Stimmen, Pakete oder Zwischenstaende
+*
+!.gitignore
+!.gitattributes
+!LICENSE
+!README.md
+!requirements-*.txt
+!werkzeuge/
+!werkzeuge/*.py
+!werkzeuge/*.sh
+!werkzeuge/ernte.luau

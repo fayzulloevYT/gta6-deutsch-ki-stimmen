@@ -1,0 +1,79 @@
+# GTA 6 auf Deutsch – KI-Stimmen (unfertig, sucht jemanden zum Weitermachen)
+
+*English: unfinished fan project that gives GTA 6 German AI voices. This repository contains only our own tools, no game text, no audio and no voices. We stopped because the voices are not good enough yet. Feel free to continue.*
+
+Das ist ein Fan-Projekt. Es hat nichts mit Rockstar Games zu tun.
+
+## Was es macht
+
+Die Werkzeuge nehmen die deutschen Untertitel aus dem eigenen Spiel, finden zu jeder Aufnahme den passenden Satz, sprechen ihn mit einer KI-Stimme und bauen daraus ein Sprachpaket für die Mod **VoiceLayer** (von 0MN17RIX). Originaldateien des Spiels werden nicht verändert.
+
+## Stand am 20.12.2026
+
+| Schritt | Stand |
+|---|---|
+| Aufnahmen in der Liste der Mod | 121.506 |
+| Aufnahmen abgehört | 118.616 |
+| davon einem deutschen Satz zugeordnet | 107.136 |
+| erste Fassung gesprochen und im Spiel ausprobiert | 50.405 |
+| zweite, verbesserte Fassung gesprochen | 22.850 von 107.136, noch nicht im Spiel gehört |
+| Zwischensequenzen (394 Stück) | nicht angefangen, bleiben Englisch |
+
+Die gesprochenen Sätze sind hier **nicht** enthalten. Wer weitermacht, erzeugt sie neu. Bei uns waren das rund 240 Sätze pro Minute (RTX 3080 Laptop, 16 GB), also etwa 7 bis 8 Stunden für alles.
+
+## Was noch nicht gut ist
+
+- Die Stimmen von Jason und Lucia passen nicht gut.
+- Die Betonung am Anfang und Ende und an Kommas klingt oft seltsam.
+- Deutsch und Englisch sind gemischt, vor allem wegen der Zwischensequenzen.
+- In der ersten Fassung war das Deutsche oft schneller fertig als die Szene. Die zweite Fassung gleicht die Länge besser an.
+- Stimmen klangen nah und fern gleich laut. In `GTA6VoiceLayer.ini` könnte `SpeechClarity=0` helfen, das ist noch nicht bestätigt.
+
+**Bester Ansatz zum Weitermachen:** zuerst nur Jason und Lucia in den Hauptmissionen mit einer besseren Sprach-KI neu sprechen (rund 16.500 Sätze, 530.000 Zeichen). Dafür muss nur `stapel.py` und der Aufruf in `runde.py` ersetzt werden, alles andere bleibt.
+
+## Was man braucht
+
+- Windows, das eigene Spiel mit VODKA 0.7.0 (Spielversion 1.0.2.1) und der Mod-Lader VISE
+- die Mod VoiceLayer und ihr russisches Sprachpaket (`gta6-ru.pack`). Das Paket wird nur zum Zuordnen gebraucht.
+- NVIDIA-Grafikkarte, am besten mit 16 GB Speicher, `ffmpeg` und Git Bash
+- zwei getrennte Python-Umgebungen: `requirements-analyse.txt` und `requirements-sprechen.txt`
+
+## Ablauf
+
+Zuerst die Ordner in `werkzeuge/pfade.py` eintragen. Dann alles im Ordner `werkzeuge` starten, mit `PYTHONUTF8=1`. `A` ist das Python der Analyse-Umgebung, `S` das der Sprech-Umgebung.
+
+| Nr. | Befehl | Ergebnis |
+|---|---|---|
+| 1 | `A ernte.py` (Spiel läuft, Stimmen-Mod aus) | deutsche Untertitel, `texte2.pkl` |
+| 2 | `A stimmen.py` | Stimmabdrücke, `stimmen.npz` |
+| 3 | `PY=A ./abhoeren.sh` | russische Mitschrift, `ru_a.jsonl` und `ru_b.jsonl` |
+| 4 | `A alles_zuordnen.py` | Satz zu Aufnahme, `zu_alles.jsonl` |
+| 5 | `A figuren.py`, `A rollen.py`, `A geschlecht.py` | wer spricht, Mann oder Frau |
+| 6 | `S stimmenbau.py` | erfundene deutsche Stimmen in `stimmen/` |
+| 7 | `A liste.py`, dann `A auftrag.py zu_flach.json alles_auftrag.jsonl` | Sprechliste |
+| 8 | `PY_SPRECHEN=S ./sprechen_alles.sh` | gesprochene Sätze und Paket in `ausgabe/` |
+| 9 | `A hoerpruefung.py alles_auftrag.jsonl ausgabe`, dann `A nachbessern.py ausgabe` | undeutliche Sätze aussortieren |
+| 10 | Schritt 8 noch einmal, `A hoerpruefung.py alles_auftrag.jsonl ausgabe nur`, `A nachbessern.py ausgabe wahl`, dann Schritt 8 | bessere Fassung behalten, Paket bauen |
+
+Das fertige `ausgabe/gta6-de.pack` kommt in den Ordner `layer` der Mod. Vorher den alten Ordner sichern. Wird die Datei wieder entfernt, spricht das Spiel Englisch.
+
+Schritt 3 und 8 machen Pause, solange das Spiel läuft, und machen danach weiter. Alle Programme nutzen nur drei Viertel der Prozessorkerne.
+
+**Nach Schritt 5 prüfen:** `figuren.py` nummeriert die Stimmgruppen. Bei uns war 10 Jason, 4 Lucia und 30 der Vater aus der Geburtsmission. Andere Nummern in `rollen.py` und `auftrag.py` eintragen.
+
+## Was getestet ist
+
+Mit unseren Daten geprüft: Schritt 5, 7, 8 und 9 (Sprechen und Abhören mit 24 Sätzen), das Entziffern der Untertitel und das fertige Paketformat. Schritt 1 bis 4 und 6 liefen bei uns in einer älteren Fassung der Skripte, nach dem Aufräumen aber nicht noch einmal. `python test_einpassen.py` prüft die Längenanpassung.
+
+## Technische Notizen
+
+- **Paketformat:** `GTA6VP01`, Anzahl (u32), 0 (u32), dann je Aufnahme 24 Bytes: FNV-1a-64 des Namens, Position (u64), Größe (u32), Merkmale (u32), nach Hash sortiert. Danach die MP3-Dateien, 24 kHz mono.
+- **Untertitel:** Der Blockname ist der Gruppenname der Aufnahmen. Textnummern sind `joaat(<Gesprächsanfang><laufende Nummer>)`. Sie verraten nicht, welche Aufnahme dazugehört, darum die Zuordnung über Bedeutung, Reihenfolge und Länge.
+- **Zwischensequenzen:** BINK-Videos mit eigener Tonspur, die Mod meldet sie als `bink_<hash>`.
+
+## Bitte beachten
+
+- Keine Spieltexte, Tonaufnahmen, Sprachpakete oder Stimmen hier hochladen. Die `.gitignore` sperrt sie.
+- Keine Stimmen echter Schauspieler nachahmen. Unsere Stimmen sind aus Beschreibungen erfunden.
+- Das Modell für die Zuordnung (`facebook/nllb-200-distilled-600M`) ist nur für nicht-kommerzielle Nutzung freigegeben.
+- Die MIT-Lizenz gilt nur für die Werkzeuge in diesem Ordner.
