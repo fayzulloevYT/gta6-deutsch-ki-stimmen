@@ -9,3 +9,5 @@
 !werkzeuge/*.py
 !werkzeuge/*.sh
 !werkzeuge/ernte.luau
+!autos-offen/
+!autos-offen/*.lua*

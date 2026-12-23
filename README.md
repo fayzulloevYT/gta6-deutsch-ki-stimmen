@@ -31,6 +31,43 @@ Die gesprochenen Sätze sind hier **nicht** enthalten. Wer weitermacht, erzeugt 
 
 **Bester Ansatz zum Weitermachen:** zuerst nur Jason und Lucia in den Hauptmissionen mit einer besseren Sprach-KI neu sprechen (rund 16.500 Sätze, 530.000 Zeichen). Dafür muss nur `stapel.py` und der Aufruf in `runde.py` ersetzt werden, alles andere bleibt.
 
+## Achtung: VoiceLayer öffnet alle Autos
+
+*English: VoiceLayer has a hidden gameplay switch that unlocks every car. Missions where you must break into a car can get stuck. Set `UnlockAllVehicles=0` in `layer/GTA6VoiceLayer.ini`.*
+
+Sind im Spiel plötzlich alle Autos und Kofferräume offen, kann das an VoiceLayer liegen. Bei uns stand in `layer/GTA6VoiceLayer.ini` dieser Schalter auf 1:
+
+```ini
+[Mods]
+UnlockAllVehicles=1
+```
+
+Er wirkt auch dann, wenn die Stimmen selbst mit `Enabled=0` ausgeschaltet sind. Eine Mission, in der man ein Auto aufbrechen muss, ging bei uns damit nicht weiter.
+
+**Lösung:** Spiel schließen, `UnlockAllVehicles=0` eintragen, speichern, Spiel neu starten.
+
+**Geprüft (23.12.2026, VODKA 0.9.0):** Mit VoiceLayer waren die Autos offen, ganz ohne Mods waren sie gesperrt. Im Protokoll der Mod steht `unlock_veh=1`. Den Test mit `UnlockAllVehicles=0` im Spiel haben wir noch nicht gemacht.
+
+### Mod „Autos offen“: selbst ein- und ausschalten
+
+*English: `autos-offen/autos_offen.luau` is our own small VISE script. Alt+0 unlocks nearby cars, Alt+0 again restores their locks. You need the VISE mod loader (tested with 0.9.7). The VISE menu, VoiceLayer and other mods are not required.*
+
+Wer die offenen Autos behalten, aber abschalten können will, nimmt stattdessen unser eigenes Skript [`autos-offen/autos_offen.luau`](autos-offen/autos_offen.luau):
+
+**Was brauche ich dafür?**
+
+| | Nötig? |
+|---|---|
+| **VISE** (Mod-Lader, getestet mit 0.9.7) | **Ja.** Die Datei allein herunterzuladen reicht nicht, VISE lädt sie ins Spiel. |
+| **VISE-Menü** (F4) | Nein, das Skript benutzt es nicht. Ausprobiert haben wir es bisher nur mit installiertem Menü. |
+| **VoiceLayer** oder andere Mods | Nein |
+
+1. Den Mod-Lader VISE installieren, falls er noch fehlt.
+2. `autos_offen.luau` in den Ordner `scripts` neben `vodka.exe` legen und das Spiel starten.
+3. **Alt + 0** öffnet die Autos im Umkreis von etwa 40 Metern. Noch einmal **Alt + 0** gibt ihnen ihr altes Schloss zurück.
+
+Nach jedem Spielstart ist das Skript aus, damit es keine Mission stört. Im Spiel ausprobiert, An und Aus funktionieren. Ist VoiceLayer an, muss dort `UnlockAllVehicles=0` stehen, sonst bleiben die Autos offen.
+
 ## Was man braucht
 
 - Windows, das eigene Spiel mit VODKA 0.7.0 (Spielversion 1.0.2.1) und der Mod-Lader VISE
