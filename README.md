@@ -50,7 +50,7 @@ Er wirkt auch dann, wenn die Stimmen selbst mit `Enabled=0` ausgeschaltet sind. 
 
 ### Mod „Autos offen“: selbst ein- und ausschalten
 
-*English: `autos-offen/autos_offen.luau` is our own small VISE script. Alt+0 unlocks nearby cars, Alt+0 again restores their locks. You need the VISE mod loader (tested with 0.9.7). The VISE menu, VoiceLayer and other mods are not required.*
+*English: `autos-offen/autos_offen.luau` is our own small VISE script. Alt+0 unlocks nearby cars, Alt+0 again restores their locks. Alt+6 lets you drive modern cars without cloning the key, Alt+6 again turns that off. You need the VISE mod loader (tested with 0.9.7). The VISE menu, VoiceLayer and other mods are not required.*
 
 Wer die offenen Autos behalten, aber abschalten können will, nimmt stattdessen unser eigenes Skript [`autos-offen/autos_offen.luau`](autos-offen/autos_offen.luau):
 
@@ -65,8 +65,11 @@ Wer die offenen Autos behalten, aber abschalten können will, nimmt stattdessen 
 1. Den Mod-Lader VISE installieren, falls er noch fehlt.
 2. `autos_offen.luau` in den Ordner `scripts` neben `vodka.exe` legen und das Spiel starten.
 3. **Alt + 0** öffnet die Autos im Umkreis von etwa 40 Metern. Noch einmal **Alt + 0** gibt ihnen ihr altes Schloss zurück.
+4. **Alt + 6** lässt dich moderne Autos fahren, ohne den Schlüssel zu klonen. Noch einmal **Alt + 6** schaltet das wieder aus.
 
-Nach jedem Spielstart ist das Skript aus, damit es keine Mission stört. Im Spiel ausprobiert, An und Aus funktionieren. Ist VoiceLayer an, muss dort `UnlockAllVehicles=0` stehen, sonst bleiben die Autos offen.
+Beide Schalter sind unabhängig: Du kannst zum Beispiel nur die Türen öffnen und den Schlüssel weiter klonen.
+
+Nach jedem Spielstart ist beides aus, damit es keine Mission stört. Im Spiel ausprobiert: Türen an und aus, Fahren ohne Klonen an. Ob nach dem Ausschalten von Alt + 6 jedes Auto wieder einen Schlüssel verlangt, ist noch nicht bestätigt. Ist VoiceLayer an, muss dort `UnlockAllVehicles=0` stehen, sonst bleiben die Autos offen.
 
 ## Was man braucht
 
